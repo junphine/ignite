@@ -101,7 +101,7 @@
         <jts.version>1.20.0</jts.version>
         <junit4.version>4.13.1</junit4.version>
         <log4j2.version>2.25.3</log4j2.version>
-        <lucene.version>9.12.3</lucene.version>     
+        <lucene.version>9.12.3</lucene.version>
         <lz4.version>1.12.0</lz4.version>
         <maven.flatten.file.name>pom-installed.xml</maven.flatten.file.name>
         <maven.model.version>3.9.16</maven.model.version>
