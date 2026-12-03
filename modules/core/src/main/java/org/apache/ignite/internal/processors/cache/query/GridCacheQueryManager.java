@@ -2455,6 +2455,10 @@ public abstract class GridCacheQueryManager<K, V> extends GridCacheManagerAdapte
      */
     public CacheQuery<Map.Entry<K, V>> createFullTextQuery(String clsName,
         String search, int limit, int pageSize, boolean keepBinary) {
+        // add@byron
+        if(clsName==null || clsName.isBlank()) {
+            clsName = typeName(cctx.config());
+        }
         A.notNull("clsName", clsName);
         A.notNull("search", search);
 
@@ -2478,7 +2482,7 @@ public abstract class GridCacheQueryManager<K, V> extends GridCacheManagerAdapte
         A.notNull("search", search);
         // add@byron
     	if(clsName==null || clsName.isBlank()) {
-    		clsName = typeName(this.cctx.config());
+    		clsName = typeName(cctx.config());
     	}
 
     	return new CacheQuery<Map.Entry<K, V>>(cctx,
@@ -2490,36 +2494,50 @@ public abstract class GridCacheQueryManager<K, V> extends GridCacheManagerAdapte
             false,
             keepBinary,
             null,
-            null,
-            null)
+            null
+            )
             .limit(limit)
             .pageSize(pageSize);
     }
     
     private String typeName(CacheConfiguration cfg) {    	
-    	String typeName = tableOfCache(this.cacheName());
-    	String shortName = typeName;
-    	int pos = typeName.lastIndexOf('.');
+    	String typeName = null;
+    	String shortName = tableOfCache(cfg.getName());
+    	int pos = shortName.lastIndexOf('.');
     	if(pos>0) {    		
-    		shortName = typeName.substring(pos+1);
+    		shortName = shortName.substring(pos+1);
     	}    	
     	if(!cfg.getQueryEntities().isEmpty()) {
     		Iterator<QueryEntity> qeit = cfg.getQueryEntities().iterator();
     		while(qeit.hasNext()) {
 	    		QueryEntity entity = qeit.next();
-	    		if(typeName.equalsIgnoreCase(entity.getValueType()) || shortName.equalsIgnoreCase(entity.getTableName())){
+                typeName = entity.getValueType();
+	    		if(shortName.equalsIgnoreCase(entity.getValueType()) || shortName.equalsIgnoreCase(entity.getTableName())){
 	    			break;
 	    		}
-	    		else {
-	    			typeName = entity.getValueType();
-	    		}
     		}
-    	}    	  	
+    	}
+        else{
+            try {
+                Iterator<Cache.Entry>  it = cctx.cache().igniteIterator(true);
+                if(it.hasNext()){
+                    Object value = it.next().getValue();
+                    if (value instanceof BinaryObject bobj){
+                        typeName = bobj.type().typeName();
+                    }
+                    else{
+                        typeName = value.getClass().getName();
+                    }
+                }
+            } catch (IgniteCheckedException e) {
+                log.error("Failed to get cache typename",e);
+            }
+        }
     	return typeName;
     }
 	
     private String tableOfCache(String cacheName) {
-		if(cacheName.startsWith("SQL_")) {
+        if(cacheName.startsWith("SQL_")) {
 			int pos = cacheName.lastIndexOf('_',5);
 			if(pos>0)
 				return cacheName.substring(pos+1);
