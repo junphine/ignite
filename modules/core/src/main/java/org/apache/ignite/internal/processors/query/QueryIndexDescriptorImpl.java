@@ -100,7 +100,7 @@ public class QueryIndexDescriptorImpl implements GridQueryIndexDescriptor {
         List<String> keys = new ArrayList<>();
         while(it.hasNext()){
             var field = it.next();
-            keys.add(field.getKey().toUpperCase());
+            keys.add(field.getKey());
             if(!queryIndex.getFields().containsKey(field.getKey())){
                 it.remove();
             }
@@ -108,7 +108,7 @@ public class QueryIndexDescriptorImpl implements GridQueryIndexDescriptor {
         if(this.fields.size()<queryIndex.getFields().size()){
             int num = 0;
             for(Map.Entry<String,Boolean> f: queryIndex.getFields().entrySet()){
-                String key = f.getKey().toUpperCase();
+                String key = f.getKey();
                 if(!keys.contains(key)){
                     addField(key,num,f.getValue());
                 }

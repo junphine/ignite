@@ -179,7 +179,7 @@ public class GridLuceneIndex implements AutoCloseable {
         try {
             final Term term = new Term(KEY_FIELD_NAME, keyByteRef);
             // build doc body
-            stringsFound = FullTextLucene.buildDocument(doc,this.idxdFields,this.idxdTypes,null,row); 
+            stringsFound = FullTextLucene.buildDocument(doc,idxdFields,idxdTypes,null,row);
             
             if (!stringsFound) {
             	indexAccess.writer.deleteDocuments(term);
@@ -188,8 +188,8 @@ public class GridLuceneIndex implements AutoCloseable {
             }
 
             doc.add(new StringField(KEY_FIELD_NAME, keyByteRef, Field.Store.YES));
-            doc.add(new StoredField(FullTextLucene.FIELD_TABLE, this.type.name()));
-            doc.add(new StoredField(FullTextLucene.VER_FIELD_NAME, ver.toString()));
+            doc.add(new StoredField(FullTextLucene.FIELD_TABLE, type.name()));
+            //-doc.add(new StoredField(FullTextLucene.VER_FIELD_NAME, ver.order()));
             doc.add(new LongPoint(FullTextLucene.EXPIRATION_TIME_FIELD_NAME, expires));
 
             // Next implies remove than add atomically operation.
